@@ -51,7 +51,7 @@ test('Bad: xato kodi', () => {
   assert.equal(new Bad('x').code, 400);
   assert.equal(new Bad('y', 403).code, 403);
 });
-test('hashToken: sessiya tokeni bazaga SHA-256 xesh ko'rinishida yoziladi', () => {
+test("hashToken: sessiya tokeni bazaga SHA-256 xesh ko'rinishida yoziladi", () => {
   const h = hashToken('token-123');
   assert.match(h, /^[0-9a-f]{64}$/);
   assert.equal(h, hashToken('token-123'));
