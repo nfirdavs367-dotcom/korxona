@@ -38,6 +38,10 @@ test('hashPassword/verifyPassword: to\'g\'ri va noto\'g\'ri parol', async () => 
 test('verifyPassword: buzilgan xesh -> false', async () => {
   assert.equal(await verifyPassword('x', 'tuzsiz'), false);
 });
+test('verifyPassword: 128 dan uzun parol -> false (scrypt chaqirilmaydi)', async () => {
+  const h = await hashPassword('Sinov-parol1');
+  assert.equal(await verifyPassword('a'.repeat(129), h), false);
+});
 test('sameSecret va maskPhone', () => {
   assert.equal(sameSecret('abc', 'abc'), true);
   assert.equal(sameSecret('abc', 'abd'), false);
