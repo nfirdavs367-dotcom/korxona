@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalar: [SemVer](ht
 ## [Unreleased]
 
 ### Qo'shildi
+- Unit testlar (`npm run test:unit`) va test qamrovi (`npm run test:coverage`).
+
+### Tuzatildi
+- Parol uzunligining yuqori chegarasi yo'q edi: endi 8..128 belgi.
 
 ## [0.3.0] - 2026-12-01
 ### O'zgardi
