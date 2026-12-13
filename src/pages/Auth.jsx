@@ -111,6 +111,7 @@ export function Register({ token }) {
     const x = {};
     if (f.name.trim().length < 2) x.name = "To'liq ismingizni kiriting";
     if (f.pw.length < 8) x.pw = "Parol kamida 8 ta belgidan iborat bo'lsin";
+    else if (f.pw.length > 128) x.pw = "Parol 128 ta belgidan oshmasin";
     if (f.address.trim().length < 8) x.address = "Yetkazib berish manzilini to'liq kiriting";
     if (Object.keys(x).length) { setEr(x); return; }
     setBusy(true);
@@ -147,7 +148,7 @@ export function Register({ token }) {
           <form className="frm" onSubmit={submit} noValidate>
             {er.form && <div className="alert" role="alert"><Icon n="alert" /><span>{er.form}</span></div>}
             <Field id="rg-name" label="Ism" error={er.name}><input id="rg-name" className={'inp' + (er.name ? ' err' : '')} value={f.name} onChange={set('name')} placeholder="To'liq ismingiz" autoComplete="name" autoFocus /></Field>
-            <Field id="rg-pw" label="Parol" help="Kamida 8 ta belgi" error={er.pw}><PassInput id="rg-pw" value={f.pw} onChange={set('pw')} error={!!er.pw} placeholder="Parol o'ylab toping" autoComplete="new-password" /></Field>
+            <Field id="rg-pw" label="Parol" help="8 tadan 128 tagacha belgi" error={er.pw}><PassInput id="rg-pw" value={f.pw} onChange={set('pw')} error={!!er.pw} placeholder="Parol o'ylab toping" autoComplete="new-password" /></Field>
             <Field id="rg-addr" label="Manzil" error={er.address}>
               <div className="inw lead"><span className="lead-ic"><Icon n="pin" /></span><input id="rg-addr" className={'inp' + (er.address ? ' err' : '')} value={f.address} onChange={set('address')} placeholder="Yetkazib berish manzili" autoComplete="street-address" /></div>
             </Field>
