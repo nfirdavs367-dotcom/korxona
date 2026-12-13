@@ -6,7 +6,7 @@ import Fastify from 'fastify';
 import { openDb } from './db.js';
 import { seedDemo } from './demo.js';
 import { botUsername, createVerification, markVerified, startBot, stopBot } from './bot.js';
-import { Bad, hashPassword, hashToken, maskPhone, normalizePhone, sameSecret, validBarcode, verifyPassword } from './util.js';
+import { Bad, LoginGuard, hashPassword, hashToken, maskPhone, normalizePhone, sameSecret, validBarcode, verifyPassword } from './util.js';
 
 // Render o'zining manzilini RENDER_EXTERNAL_URL orqali beradi
 process.env.SITE_URL ||= process.env.RENDER_EXTERNAL_URL || '';
@@ -28,6 +28,7 @@ const app = Fastify({ logger: { level: 'warn' }, bodyLimit: 2 * 1024 * 1024 });
 
 /* ---------- Xavfsizlik: sessiya va urinishlar cheklovi ---------- */
 const hits = new Map();
+const guard = new LoginGuard(); // bitta raqamga 5 xato -> 15 daqiqa blok
 function limit(req, max = 15) {
   if (process.env.PGLITE) return; // sinovda bitta manzildan ko'p kirish bo'ladi
   const now = Date.now();
@@ -204,18 +205,24 @@ app.post('/api/auth/register', async (req, reply) => {
 app.post('/api/auth/login', async (req, reply) => {
   limit(req);
   const phone = normalizePhone(req.body?.phone);
-  const fail = () => new Bad("Telefon raqam yoki parol noto'g'ri", 401);
+  if (phone && guard.blocked(phone)) throw new Bad("Ko'p marta noto'g'ri parol kiritildi. Hisob 15 daqiqaga bloklandi.", 429);
+  const fail = () => {
+    if (phone && guard.fail(phone)) return new Bad("Ko'p marta noto'g'ri parol kiritildi. Hisob 15 daqiqaga bloklandi.", 429);
+    return new Bad("Telefon raqam yoki parol noto'g'ri", 401);
+  };
   const password = String(req.body?.password || '');
   // Admin .env dagi ADMIN_LOGIN (telefon) va ADMIN_PASSWORD bilan kiradi
   if (phone && phone === adminPhone()) {
     const P = process.env.ADMIN_PASSWORD;
     if (!P || !sameSecret(password, P)) throw fail();
+    guard.reset(phone);
     const a = await ensureAdmin();
     await newSession(reply, a.id);
     return stateFor(a);
   }
   const u = phone && (await db.q('SELECT * FROM users WHERE phone = $1 AND is_active', [phone]))[0];
   if (!u || !(await verifyPassword(password, u.password_hash))) throw fail();
+  guard.reset(phone);
   await newSession(reply, u.id);
   return stateFor(u);
 });
