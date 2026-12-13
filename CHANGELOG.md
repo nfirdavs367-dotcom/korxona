@@ -4,6 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalar: [SemVer](ht
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
+### O'zgardi
+- Ro'yxatdan o'tish va xodim paroli oynasida parol 8..128 belgi ekani ekranda ham tekshiriladi (#1, PR #2).
+
 ## [1.0.0] - 2026-12-13
 
 ### Qo'shildi
