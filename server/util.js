@@ -26,6 +26,12 @@ export function normalizePhone(p) {
   if (d.length === 9) d = '998' + d;
   return /^998\d{9}$/.test(d) ? '+' + d : null;
 }
+// Parol qoidasi: xato bo'lsa xabar, to'g'ri bo'lsa null qaytaradi
+export const PW_MIN = 8;
+export function checkPassword(pw, label = 'Parol') {
+  if (String(pw ?? '').length < PW_MIN) return `${label} kamida ${PW_MIN} ta belgidan iborat bo'lsin`;
+  return null;
+}
 // EAN-13 va EAN-8: oxirgi raqam nazorat raqami
 export function validBarcode(c) {
   if (!/^(\d{8}|\d{13})$/.test(c)) return false;
