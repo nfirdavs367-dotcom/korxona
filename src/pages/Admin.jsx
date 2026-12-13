@@ -455,6 +455,7 @@ function Staff({ counter }) {
   const genPw = () => { setPw(Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join('')); setPwErr(''); };
   const savePw = async () => {
     if (pw.length < 8) { setPwErr('Parol kamida 8 ta belgi'); return; }
+    if (pw.length > 128) { setPwErr('Parol 128 ta belgidan oshmasin'); return; }
     if (!(await a.resetCourier(pwFor.id, pw))) return;
     a.notify('ok', 'Parol yangilandi', pwFor.name);
     setPwFor(null);
@@ -506,7 +507,7 @@ function Staff({ counter }) {
         <Modal title="Parolni tahrirlash" onClose={() => setPwFor(null)} foot={<><button type="button" className="btn btn-s" onClick={() => setPwFor(null)}>Bekor qilish</button><button type="button" className="btn btn-p" onClick={savePw}>Saqlash</button></>}>
           <div className="kv sm"><span className="k">Xodim</span><span className="b">{pwFor.name}</span></div>
           <div className="kv sm"><span className="k">Telefon (login)</span><span className="b">{pwFor.phone}</span></div>
-          <Field id="st-pw" label="Yangi parol" help="Kamida 8 ta belgi" error={pwErr}>
+          <Field id="st-pw" label="Yangi parol" help="8 tadan 128 tagacha belgi" error={pwErr}>
             <div className="code-row">
               <input id="st-pw" className={'inp' + (pwErr ? ' err' : '')} value={pw} onChange={(e) => { setPw(e.target.value); setPwErr(''); }} autoComplete="off" autoFocus />
               <button type="button" className="btn btn-s" onClick={genPw}>Avtomatik</button>
