@@ -5,6 +5,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalar: [SemVer](ht
 ## [Unreleased]
 
 ### Qo'shildi
+- Login himoyasi: bitta telefon raqamga 5 marta noto'g'ri parol kiritilsa, hisob 15 daqiqaga bloklanadi.
 
 ## [0.3.0] - 2026-12-01
 ### O'zgardi
