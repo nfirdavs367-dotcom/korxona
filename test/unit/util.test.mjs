@@ -1,7 +1,7 @@
 // Oq quti unit testlari: server/util.js dagi funksiyalarning har bir tarmog'i alohida tekshiriladi
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizePhone, validBarcode, hashPassword, verifyPassword, sameSecret, maskPhone, Bad } from '../../server/util.js';
+import { normalizePhone, validBarcode, hashPassword, verifyPassword, sameSecret, maskPhone, hashToken, Bad } from '../../server/util.js';
 
 test('normalizePhone: 9 raqam -> +998 qo\'shiladi', () => {
   assert.equal(normalizePhone('90 123 45 67'), '+998901234567');
@@ -50,4 +50,9 @@ test('sameSecret va maskPhone', () => {
 test('Bad: xato kodi', () => {
   assert.equal(new Bad('x').code, 400);
   assert.equal(new Bad('y', 403).code, 403);
+});
+test('hashToken: sessiya tokeni bazaga SHA-256 xesh ko'rinishida yoziladi', () => {
+  const h = hashToken('token-123');
+  assert.match(h, /^[0-9a-f]{64}$/);
+  assert.equal(h, hashToken('token-123'));
 });
