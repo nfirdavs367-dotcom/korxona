@@ -11,7 +11,7 @@ export async function hashPassword(pw) {
 }
 export async function verifyPassword(pw, stored) {
   const [salt, key] = String(stored).split(':');
-  if (!salt || !key) return false;
+  if (!salt || !key || String(pw).length > 128) return false; // juda uzun parol scrypt'ga berilmaydi
   return timingSafeEqual(await sc(pw, Buffer.from(salt, 'hex'), 64), Buffer.from(key, 'hex'));
 }
 export function sameSecret(a, b) {
@@ -25,6 +25,14 @@ export function normalizePhone(p) {
   let d = String(p || '').replace(/\D/g, '');
   if (d.length === 9) d = '998' + d;
   return /^998\d{9}$/.test(d) ? '+' + d : null;
+}
+// Parol qoidasi: xato bo'lsa xabar, to'g'ri bo'lsa null qaytaradi
+export const PW_MIN = 8, PW_MAX = 128;
+export function checkPassword(pw, label = 'Parol') {
+  const n = String(pw ?? '').length;
+  if (n < PW_MIN) return `${label} kamida ${PW_MIN} ta belgidan iborat bo'lsin`;
+  if (n > PW_MAX) return `${label} ${PW_MAX} ta belgidan oshmasin`;
+  return null;
 }
 // EAN-13 va EAN-8: oxirgi raqam nazorat raqami
 export function validBarcode(c) {

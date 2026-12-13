@@ -10,6 +10,8 @@
     "start": "node --env-file-if-exists=.env server/index.js",
     "dev": "npm run build && npm start",
     "test": "npm run build && node test/run.mjs",
+    "test:unit": "node --test \"test/unit/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=server/util.js \"test/unit/*.test.mjs\"",
     "db:check": "node db/check.mjs"
   },
   "dependencies": {

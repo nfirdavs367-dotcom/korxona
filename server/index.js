@@ -6,7 +6,7 @@ import Fastify from 'fastify';
 import { openDb } from './db.js';
 import { seedDemo } from './demo.js';
 import { botUsername, createVerification, markVerified, startBot, stopBot } from './bot.js';
-import { Bad, LoginGuard, hashPassword, hashToken, maskPhone, normalizePhone, sameSecret, validBarcode, verifyPassword } from './util.js';
+import { Bad, LoginGuard, checkPassword, hashPassword, hashToken, maskPhone, normalizePhone, sameSecret, validBarcode, verifyPassword } from './util.js';
 
 // Render o'zining manzilini RENDER_EXTERNAL_URL orqali beradi
 process.env.SITE_URL ||= process.env.RENDER_EXTERNAL_URL || '';
@@ -180,7 +180,8 @@ app.post('/api/auth/register', async (req, reply) => {
   limit(req);
   const { code, token, name, password, address } = req.body || {};
   if (String(name || '').trim().length < 2) throw new Bad('Ismingizni kiriting');
-  if (String(password || '').length < 8) throw new Bad("Parol kamida 8 ta belgidan iborat bo'lsin");
+  const pwErr = checkPassword(password);
+  if (pwErr) throw new Bad(pwErr);
   if (String(address || '').trim().length < 8) throw new Bad("Yetkazib berish manzilini to'liq kiriting");
   const hash = await hashPassword(password);
   const id = await db.tx(async (q) => {
@@ -421,7 +422,8 @@ act('/couriers', async (u, b) => {
 act('/couriers/:id/password', async (u, b, req) => {
   need(u, 'admin');
   const password = String(b.password || '');
-  if (password.length < 8) throw new Bad("Parol kamida 8 ta belgidan iborat bo'lsin");
+  const pwErr = checkPassword(password);
+  if (pwErr) throw new Bad(pwErr);
   const id = int(req.params.id);
   const r = await db.q(`UPDATE users SET password_hash = $2 WHERE id = $1 AND role IN ('yetkazuvchi', 'hisoblovchi') RETURNING id`, [id, await hashPassword(password)]);
   if (!r[0]) throw new Bad('Xodim topilmadi', 404);
@@ -450,7 +452,8 @@ act('/auth/password', async (u, b, req) => {
   limit(req, 8);
   if (!(await verifyPassword(String(b.current || ''), u.password_hash))) throw new Bad("Joriy parol noto'g'ri");
   const next = String(b.next || '');
-  if (next.length < 8) throw new Bad("Yangi parol kamida 8 ta belgidan iborat bo'lsin");
+  const pwErr = checkPassword(next, 'Yangi parol');
+  if (pwErr) throw new Bad(pwErr);
   await db.q('UPDATE users SET password_hash = $2 WHERE id = $1', [u.id, await hashPassword(next)]);
   await db.q('UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND token_hash <> $2 AND revoked_at IS NULL', [u.id, hashToken(cookieOf(req))]);
 });
