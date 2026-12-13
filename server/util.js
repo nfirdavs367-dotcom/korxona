@@ -39,3 +39,27 @@ export const maskPhone = (p) => p.slice(0, 6) + ' *** ** ' + p.slice(-2);
 export class Bad extends Error {
   constructor(msg, code = 400) { super(msg); this.code = code; }
 }
+
+// Bitta telefon raqam bo'yicha ketma-ket xato kirishlarni sanaydi.
+// `max` ta xatodan keyin raqam `lockMs` davomida bloklanadi (IP almashtirib parol tanlashdan himoya).
+export class LoginGuard {
+  constructor(max = 5, lockMs = 15 * 60 * 1000) {
+    this.max = max;
+    this.lockMs = lockMs;
+    this.items = new Map();
+  }
+  blocked(key, now = Date.now()) {
+    const e = this.items.get(key);
+    if (!e || !e.until) return false;
+    if (now >= e.until) { this.items.delete(key); return false; }
+    return true;
+  }
+  fail(key, now = Date.now()) {
+    const e = this.items.get(key) || { n: 0, until: 0 };
+    e.n += 1;
+    if (e.n >= this.max) { e.until = now + this.lockMs; e.n = 0; }
+    this.items.set(key, e);
+    return e.until > now;
+  }
+  reset(key) { this.items.delete(key); }
+}
